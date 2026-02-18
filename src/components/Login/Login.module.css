@@ -1,0 +1,22 @@
+.loginCard {
+  width: 100%;
+  max-width: 350px;
+  background-color: #1a1b1e;
+  border-color: #373a40;
+}
+
+.gradientTitle {
+  background: linear-gradient(45deg, #00f2ff, #0062ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 1px;
+}
+
+.googleButton {
+  transition: transform 0.15s ease;
+}
+
+.googleButton:active {
+  transform: scale(0.98);
+}
