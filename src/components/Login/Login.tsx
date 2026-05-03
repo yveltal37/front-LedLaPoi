@@ -1,4 +1,4 @@
-import { GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
+import { GoogleAuthProvider, signInWithPopup, signOut, signInWithRedirect } from "firebase/auth";
 import { auth } from "../../config/firebase-config";
 import { useAuth } from "../../context/AuthContext";
 import { Button, Paper, Title, Text, Avatar, Stack } from '@mantine/core';
