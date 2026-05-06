@@ -1,0 +1,70 @@
+.navbar {
+  height: 64px;
+  background-color: #1a1b1e; /* צבע רקע כהה תואם למנטין */
+  border-bottom: 1px solid #373a40;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+}
+
+.navbar-inner {
+  display: flex;
+  justify-content: space-between; /* דוחף את הלוגו לשמאל והכפתורים לימין */
+  align-items: center;
+  height: 100%;
+  width: 100%;
+}
+
+.navbar-logo {
+  font-weight: 900;
+  font-size: 1.4rem;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  background: linear-gradient(45deg, #228be6, #15aabf);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transition: opacity 0.2s ease;
+}
+
+.navbar-logo:hover {
+  opacity: 0.8;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+}
+
+.nav-button {
+  height: 38px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+.logout-button:focus {
+  outline: none;
+}
+
+.nav-button:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.nav-button.active {
+  font-weight: 700;
+}
+
+.logout-button {
+  margin-left: 0.5rem;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+
+  .navbar-logo {
+    font-size: 1.1rem;
+  }
+  
+  .nav-links {
+    gap: 2px !important;
+  }
+}

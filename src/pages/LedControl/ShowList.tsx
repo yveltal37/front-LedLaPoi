@@ -1,12 +1,12 @@
 import { Stack, Group, Text, ActionIcon, Paper } from "@mantine/core";
-import { Play, Trash2, Edit2 } from "lucide-react"; // הוספתי את Edit2
+import { Play, Trash2, Edit2 } from "lucide-react";
 import type { LedShow } from "../../types/led";
 
 interface ShowsListProps {
   shows: LedShow[];
   onPlay: (show: LedShow) => void;
   onDelete: (id: string) => void;
-  onRename: (id: string, newName: string) => void; // 1. הוספת הפרופ החדש
+  onRename: (id: string, newName: string) => void;
 }
 
 export function ShowsList({ shows, onPlay, onDelete, onRename }: ShowsListProps) {
@@ -26,7 +26,7 @@ export function ShowsList({ shows, onPlay, onDelete, onRename }: ShowsListProps)
                 variant="light" 
                 color="blue" 
                 onClick={() => {
-                  const newName = prompt("שנה שם למופע:", show.name);
+                  const newName = prompt("Enter new name for the show:", show.name);
                   if (newName && newName !== show.name) {
                     onRename(show.id, newName);
                   }

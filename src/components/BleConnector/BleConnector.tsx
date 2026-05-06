@@ -1,60 +1,21 @@
-import { useState } from "react";
-import { Button, Text, Group } from "@mantine/core";
+import { Button, Text, Stack } from "@mantine/core";
+import { useBle } from "../../context/BleContext";
+import { Bluetooth } from "lucide-react";
 
-interface BleConnectorProps {
-  onConnected: (characteristic: BluetoothRemoteGATTCharacteristic) => void;
-}
-
-export function BleConnector({ onConnected }: BleConnectorProps) {
-  const [status, setStatus] = useState<
-    "disconnected" | "connecting" | "connected"
-  >("disconnected");
-
-  const connect = async () => {
-    setStatus("connecting");
-
-    try {
-      const device = await navigator.bluetooth.requestDevice({
-        filters: [{ namePrefix: "ESP32" }], // יחפש מכשירים שמתחילים ב-ESP32
-
-        optionalServices: ["4fafc201-1fb5-459e-8fcc-c5c9c331914b"], // ה-UUID של השירות ב-ESP
-      });
-
-      const server = await device.gatt?.connect();
-
-      const service = await server?.getPrimaryService(
-        "4fafc201-1fb5-459e-8fcc-c5c9c331914b",
-      );
-
-      const characteristic = await service?.getCharacteristic(
-        "beb5483e-36e1-4688-b7f5-ea07361b26a8",
-      );
-
-      if (characteristic) {
-        onConnected(characteristic);
-
-        setStatus("connected");
-      }
-    } catch (error) {
-      console.error("Bluetooth Error:", error);
-
-      setStatus("disconnected");
-    }
-  };
+export function BleConnector() {
+  const { connect, isConnected, isConnecting, deviceName } = useBle();
 
   return (
-    <Group mb="md">
+    <Stack align="center">
       <Button
         onClick={connect}
-        color={status === "connected" ? "green" : "blue"}
-        loading={status === "connecting"}
+        color={isConnected ? "green" : "blue"}
+        loading={isConnecting}
+        leftSection={<Bluetooth size={20} />}
       >
-        {status === "connected" ? "Connected" : "Connect Bluetooth"}
+        {isConnected ? `Connected: ${deviceName}` : "Connect Bluetooth"}
       </Button>
-
-      <Text size="sm" color="dimmed">
-        Status: {status}
-      </Text>
-    </Group>
+      {isConnected && <Text size="xs" c="green">System is online</Text>}
+    </Stack>
   );
 }

@@ -1,15 +1,27 @@
-import { MantineProvider, Center } from '@mantine/core';
-import { Login } from "./components/Login/Login";
-import '@mantine/core/styles.css';
-import { LedControl } from './components/LedControl/LedControl';
+import { MantineProvider, Center, Box } from "@mantine/core";
+import { Login } from "./pages/Login/Login";
+import "@mantine/core/styles.css";
+import { LedControl } from "./pages/LedControl/LedControl";
 //import { ShowsList } from './components/LedControl/ShowList';
+import { Home } from "./pages/Home/Home";
+import { About } from "./pages/About/About";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useAuth } from "./context/AuthContext";
+import { Navbar } from "./components/NavBar/NavBar";
+
 function App() {
   return (
     <MantineProvider defaultColorScheme="dark">
-        <Center style={{ width: '100vw', height: '100vh', backgroundColor: '#101113' }}>
-          <Login />
-        </Center>
-        <LedControl />
+      <Box style={{ backgroundColor: "#101113", minHeight: "100vh" }}>
+        <Navbar /> {/* מופיע תמיד למעלה */}
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/control" element={<LedControl />} />
+          <Route path="*" element={<Navigate to="/" />} />
+        </Routes>
+      </Box>
     </MantineProvider>
   );
 }
