@@ -10,16 +10,17 @@ import { useAuth } from "./context/AuthContext";
 import { Navbar } from "./components/NavBar/NavBar";
 
 function App() {
+  const { user } = useAuth();
   return (
     <MantineProvider defaultColorScheme="dark">
       <Box style={{ backgroundColor: "#101113", minHeight: "100vh" }}>
         <Navbar /> {/* מופיע תמיד למעלה */}
         <Routes>
           <Route path="/login" element={<Login />} />
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={user ? <Home /> : <Login />} />
           <Route path="/about" element={<About />} />
-          <Route path="/control" element={<LedControl />} />
-          <Route path="*" element={<Navigate to="/" />} />
+          <Route path="/control" element={user ? <LedControl /> : <Login />} />
+          <Route path="*" element={user ? <Navigate to="/" /> : <Navigate to="/login" /> } />
         </Routes>
       </Box>
     </MantineProvider>

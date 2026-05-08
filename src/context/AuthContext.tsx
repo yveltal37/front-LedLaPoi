@@ -25,6 +25,7 @@ export const AuthProvider: FC<{ children: ReactNode }> = ({ children }) => {
     try {
       await signOut(auth);
       navigate("/login");
+      console.log(user)
     } catch (error) {
       console.error("Logout error:", error);
     }

@@ -308,7 +308,7 @@ export function LedControl() {
           <Stack gap="md" w="100%">
             <Stack gap={4}>
               <Group gap="xs">
-                <Sun size={14} />
+                <Sun size={16} />
                 <Text size="xs" c="dimmed">
                   IDLE POWER
                 </Text>

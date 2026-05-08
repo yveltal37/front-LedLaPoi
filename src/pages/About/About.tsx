@@ -58,7 +58,7 @@ export function About() {
                 <ThemeIcon variant="none" c="blue">
                   <Mail size={20} />
                 </ThemeIcon>
-                <Text c="dimmed">support@ledlapoi.com</Text>
+                <Text c="dimmed">supportLedLaPoi@gmail.com</Text>
               </Group>
 
               <Group mb="xs">
