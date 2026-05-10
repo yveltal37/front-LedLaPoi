@@ -52,3 +52,7 @@
   cursor: pointer;
   z-index: 10;
 }
+
+.wheelContainer, .sliderContainer {
+  touch-action: none;
+}

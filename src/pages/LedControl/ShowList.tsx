@@ -7,9 +7,10 @@ interface ShowsListProps {
   onPlay: (show: LedShow) => void;
   onDelete: (id: string) => void;
   onRename: (id: string, newName: string) => void;
+  isPlaying: boolean;
 }
 
-export function ShowsList({ shows, onPlay, onDelete, onRename }: ShowsListProps) {
+export function ShowsList({ shows, onPlay, onDelete, onRename, isPlaying }: ShowsListProps) {
   return (
     <Stack gap="xs" w="100%" mt="xl">
       <Text fw={700} size="xs" c="dimmed">SAVED SHOWS</Text>
@@ -35,7 +36,7 @@ export function ShowsList({ shows, onPlay, onDelete, onRename }: ShowsListProps)
                 <Edit2 size={16} />
               </ActionIcon>
 
-              <ActionIcon variant="light" color="green" onClick={() => onPlay(show)}>
+              <ActionIcon variant="light" color="green" onClick={() => onPlay(show)} disabled={isPlaying}>
                 <Play size={16} />
               </ActionIcon>
               <ActionIcon variant="light" color="red" onClick={() => onDelete(show.id)}>

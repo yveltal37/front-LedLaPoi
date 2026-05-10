@@ -1,47 +1,60 @@
-import { createContext, useContext, useState, useRef, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useState,
+  type ReactNode,
+} from "react";
+
+interface ConnectedPoi {
+  id: string;
+  name: string;
+  characteristic: BluetoothRemoteGATTCharacteristic;
+  device: BluetoothDevice;
+}
 
 interface BleContextType {
   isConnected: boolean;
   isConnecting: boolean;
   connect: () => Promise<void>;
-  disconnect: () => void;
+  disconnectAll: () => void;
   sendData: (data: string) => Promise<void>;
-  deviceName: string | null;
+  connectedPois: ConnectedPoi[];
 }
 
 const BleContext = createContext<BleContextType | undefined>(undefined);
 
-const SERVICE_UUID = "4fafc201-1fb5-459e-8fcc-c5c9c331914b"; 
+const SERVICE_UUID = "4fafc201-1fb5-459e-8fcc-c5c9c331914b";
 const CHARACTERISTIC_UUID = "beb5483e-36e1-4688-b7f5-ea07361b26a8";
 
 export const BleProvider = ({ children }: { children: ReactNode }) => {
-  const [isConnected, setIsConnected] = useState(false);
+  const [connectedPois, setConnectedPois] = useState<ConnectedPoi[]>([]);
+  const isConnected = connectedPois.length > 0;
   const [isConnecting, setIsConnecting] = useState(false);
-  const [deviceName, setDeviceName] = useState<string | null>(null);
-  
-  const deviceRef = useRef<BluetoothDevice | null>(null);
-  const characteristicRef = useRef<BluetoothRemoteGATTCharacteristic | null>(null);
 
   const connect = async () => {
     setIsConnecting(true);
     try {
       const device = await navigator.bluetooth.requestDevice({
-        filters: [{ namePrefix: 'ESP32' }, { namePrefix: 'LedLaPoi' }],
-        optionalServices: [SERVICE_UUID]
+        filters: [{ namePrefix: "ESP32" }, { namePrefix: "LedLaPoi" }],
+        optionalServices: [SERVICE_UUID],
       });
       const server = await device.gatt?.connect();
       const service = await server?.getPrimaryService(SERVICE_UUID);
-      const characteristic = await service?.getCharacteristic(CHARACTERISTIC_UUID);
+      const characteristic =
+        await service?.getCharacteristic(CHARACTERISTIC_UUID);
 
-      deviceRef.current = device;
-      characteristicRef.current = characteristic!;
-      setDeviceName(device.name || "LedLaPoi Device");
-      setIsConnected(true);
-
-      device.addEventListener('gattserverdisconnected', () => {
-        setIsConnected(false);
-        setDeviceName(null);
-      });
+      if (characteristic && device) {
+        const newPoi: ConnectedPoi = {
+          id: device.id,
+          name: device.name || "LedLaPoi Device",
+          characteristic: characteristic,
+          device: device,
+        };
+        setConnectedPois((prev) => [...prev, newPoi]);
+        device.addEventListener("gattserverdisconnected", () => {
+          setConnectedPois((prev) => prev.filter((p) => p.id !== device.id));
+        });
+      }
     } catch (error) {
       console.error("Connection failed", error);
     } finally {
@@ -49,23 +62,37 @@ export const BleProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  const disconnect = () => {
-    deviceRef.current?.gatt?.disconnect();
-    setIsConnected(false);
+  const disconnectAll = () => {
+    connectedPois.forEach((poi) => poi.device.gatt?.disconnect());
+    setConnectedPois([]);
   };
 
   const sendData = async (data: string) => {
-    if (!characteristicRef.current) return;
-    try {
-      const encoder = new TextEncoder();
-      await characteristicRef.current.writeValue(encoder.encode(data));
-    } catch (error) {
-      //זה עשה הרבה שגיאות מתוך זה שאני מעביר לפעמין הרבה מידע בבת אחת, אז אני פשוט מדלג על השגיאות האלה
-    }
+    if (connectedPois.length === 0) return;
+
+    const encoder = new TextEncoder();
+    const encodedData = encoder.encode(data);
+
+    const sendPromises = connectedPois.map((poi) =>
+      poi.characteristic.writeValue(encodedData).catch(() => {
+        // מדלג על שגיאות עומס
+      }),
+    );
+
+    await Promise.all(sendPromises);
   };
 
   return (
-    <BleContext.Provider value={{ isConnected, isConnecting, connect, disconnect, sendData, deviceName }}>
+    <BleContext.Provider
+      value={{
+        isConnected,
+        isConnecting,
+        connect,
+        disconnectAll,
+        sendData,
+        connectedPois,
+      }}
+    >
       {children}
     </BleContext.Provider>
   );

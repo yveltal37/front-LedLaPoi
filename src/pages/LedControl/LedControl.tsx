@@ -58,6 +58,7 @@ const applyBrightness = (hex: string, brightness: number) => {
 };
 
 export function LedControl() {
+  const [isPlaying, setIsPlaying] = useState(false);
   const { sendData, isConnected } = useBle();
   const [color, setColor] = useState("#ffffff");
   const [brightness, setBrightness] = useState(90);
@@ -76,7 +77,6 @@ export function LedControl() {
   const iroInstance = useRef<any>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Ref חיוני כדי שהגלגל ידע מה הבהירות בלי להיבנות מחדש
   const brightnessRef = useRef(brightness);
   useEffect(() => {
     brightnessRef.current = brightness;
@@ -194,13 +194,18 @@ export function LedControl() {
   };
 
   const playShow = (show: LedShow) => {
-    show.actions.forEach((action) => {
+    if (isPlaying) return;
+    setIsPlaying(true);
+    show.actions.forEach((action, index) => {
       setTimeout(() => {
         setColor(action.color);
         setBrightness(action.brightness);
         if (iroInstance.current)
           iroInstance.current.color.hexString = action.color;
         updateDevice(action.color, action.brightness);
+        if (index === show.actions.length - 1) {
+          setIsPlaying(false);
+        }
       }, action.timestamp);
     });
   };
@@ -339,16 +344,24 @@ export function LedControl() {
               fullWidth
               color={isRecording ? "red" : "blue"}
               onClick={toggleRecording}
-              leftSection={<Circle size={20} />}
+              leftSection={
+                isRecording ? (
+                  <div className={styles.recordingDot} />
+                ) : (
+                  <Circle size={20} />
+                )
+              }
+              variant={isRecording ? "filled" : "light"}
             >
               {isRecording ? "STOP RECORDING" : "START RECORDING"}
             </Button>
 
             <ShowsList
               shows={shows}
-              onPlay={playShow}
+              onPlay={isPlaying ? () => {} : playShow}
               onDelete={deleteShow}
               onRename={renameShow}
+              isPlaying={isPlaying}
             />
           </Stack>
         </Stack>

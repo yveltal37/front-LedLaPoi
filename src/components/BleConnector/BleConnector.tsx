@@ -3,7 +3,7 @@ import { useBle } from "../../context/BleContext";
 import { Bluetooth } from "lucide-react";
 
 export function BleConnector() {
-  const { connect, isConnected, isConnecting, deviceName } = useBle();
+  const { connect, isConnected, isConnecting, connectedPois ,disconnectAll} = useBle();
 
   return (
     <Stack align="center">
@@ -13,7 +13,17 @@ export function BleConnector() {
         loading={isConnecting}
         leftSection={<Bluetooth size={20} />}
       >
-        {isConnected ? `Connected: ${deviceName}` : "Connect Bluetooth"}
+        {connectedPois.length > 0 ? 
+        connectedPois.length === 1 ?
+        `Connected: ${connectedPois[0]?.name || "Unknown Device"}` : `Connected: ${connectedPois.length} devices` : "Connect Bluetooth"}
+      </Button>
+      <Button
+        onClick={disconnectAll}
+        color="red"
+        disabled={!isConnected}
+        leftSection={<Bluetooth size={20} />}
+      >
+        Disconnect All
       </Button>
       {isConnected && <Text size="xs" c="green">System is online</Text>}
     </Stack>
